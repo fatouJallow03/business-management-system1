@@ -1,30 +1,74 @@
 
-/* Walo — Terracotta & Sand */
+/* ==========================================
+   Walo — Design System
+   Warm Earth & African-Inspired Palette
+   ========================================== */
 
 // Brand colors
-$color-primary: #A64B32;
-$color-secondary: #E8B98F;
+$color-primary: #a64b32;
+$color-primary-hover: #8c3d28;
+$color-primary-light: #e5c1ae;
+$color-secondary: #e8b98f;
 
-// Backgrounds
-$color-background: #F7F0E5;
-$color-surface: #FFFFFF;
+// Backgrounds and surfaces
+$color-background: #ede3d5;
+$color-surface: #e4d6c4;
+$color-surface-hover: #dfcdb8;
+$color-input: #f2e9dd;
+$color-table-header: #d6c3ac;
+
+// Sidebar and header
+$color-sidebar: #342a25;
+$color-sidebar-hover: #493b32;
+$color-sidebar-text: #f2e6d6;
+$color-sidebar-muted: #bda99a;
+
+// Dashboard cards
+$color-card-sand: #dcc8af;
+$color-card-terracotta: #e5c1ae;
+$color-card-olive: #d5d5bc;
+$color-card-neutral: #dfd0bd;
 
 // Text
-$color-text: #342A25;
-$color-muted: #8B7A6B;
-
-// Feedback
-$color-success: #2E7D5B;
-$color-warning: #D18A2F;
-$color-error: #C14D4D;
+$color-text: #342a25;
+$color-muted: #675447;
+$color-text-muted: #675447;
+$color-text-light: #f7f0e5;
 
 // Borders
-$color-border: #E5D9CC;
+$color-border: #d3c0ab;
+
+// Feedback colors
+$color-success: #2e7d5b;
+$color-warning: #94601e;
+$color-error: #a63c3c;
+
+// Light status backgrounds
+$color-success-light: #c9d0b8;
+$color-warning-light: #efdbb6;
+$color-error-light: #e8c1b6;
+
+// WhatsApp
+$color-whatsapp: #128c3f;
+$color-whatsapp-hover: #0c7131;
 
 // Typography
-$font-body: "Inter", sans-serif;
+$font-body: "Inter", Arial, sans-serif;
+$font-family: "Inter", Arial, sans-serif;
 
-// Spacing
+$font-size-xs: 0.75rem;
+$font-size-sm: 0.875rem;
+$font-size-md: 1rem;
+$font-size-lg: 1.25rem;
+$font-size-xl: 1.5rem;
+$font-size-xxl: 2rem;
+
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Walo spacing
 $space-1: 4px;
 $space-2: 8px;
 $space-3: 12px;
@@ -33,11 +77,30 @@ $space-5: 24px;
 $space-6: 32px;
 $space-7: 48px;
 
+// StockFlow-compatible spacing
+$spacing-xs: 0.25rem;
+$spacing-sm: 0.5rem;
+$spacing-md: 1rem;
+$spacing-lg: 1.5rem;
+$spacing-xl: 2rem;
+$spacing-xxl: 3rem;
+
 // Border radius
 $radius-sm: 8px;
 $radius-md: 12px;
 $radius-lg: 20px;
 $radius-pill: 999px;
+$radius-full: 9999px;
 
 // Shadows
-$shadow-card: 0 4px 16px rgba(52, 42, 37, 0.06);
+$shadow-card: 0 4px 16px rgba(52, 42, 37, 0.08);
+$shadow-sm: 0 1px 3px rgba(52, 42, 37, 0.08);
+$shadow-md: 0 4px 12px rgba(52, 42, 37, 0.08);
+
+// Responsive breakpoints
+$breakpoint-tablet: 900px;
+$breakpoint-desktop: 1024px;
+$breakpoint-large: 1440px;
+
+// Transitions
+$transition-default: 0.2s ease;

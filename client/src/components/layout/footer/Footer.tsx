@@ -1,15 +1,23 @@
 
 import { Link } from "react-router-dom";
-import styles from "./Footer.module.scss";
-import Logo from "../../ui/Logo/Logo";
 
+import Logo from "../../ui/Logo/Logo";
+import styles from "./Footer.module.scss";
+
+/**
+ * Displays the footer for authenticated Walo pages.
+ * Keeps navigation inside the business workspace.
+ */
 export default function Footer() {
   return (
     <footer className={styles.footer}>
       <div className={styles.container}>
         <div className={styles.brand}>
-          <Link to="/" className={styles.logo}>
-       <Logo variant="light" size="md" to="/" />  </Link>
+          <Logo
+            variant="light"
+            size="md"
+            to="/dashboard"
+          />
 
           <p>
             Your business, made simple.
@@ -22,9 +30,7 @@ export default function Footer() {
           className={styles.links}
           aria-label="Footer navigation"
         >
-          <Link to="/">Home</Link>
-          <Link to="/register">Get started</Link>
-          <Link to="/products">Products</Link>
+          <Link to="/dashboard">Dashboard</Link>
         </nav>
       </div>
 

@@ -2,7 +2,6 @@
 import { useState } from "react";
 import type { RefObject } from "react";
 import { useNavigate } from "react-router-dom";
-
 import {
   ChevronDown,
   LogOut,
@@ -12,7 +11,6 @@ import {
 
 import Logo from "../../ui/Logo/Logo";
 import { useAuth } from "../../../hooks/useAuth";
-
 import styles from "./Header.module.scss";
 
 type HeaderProps = {
@@ -22,10 +20,8 @@ type HeaderProps = {
 };
 
 /**
- * Displays Walo's authenticated application header.
- *
- * Shows the business information, account details,
- * mobile navigation button and secure logout.
+ * Shows the dashboard header and account menu.
+ * Keeps mobile navigation and secure logout working.
  */
 export default function Header({
   sidebarOpen,
@@ -43,8 +39,7 @@ export default function Header({
     user?.username.charAt(0).toUpperCase() || "W";
 
   /**
-   * Logs out the current user.
-   * Clears their session and redirects to login.
+   * Signs the user out and redirects to login.
    */
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -54,14 +49,12 @@ export default function Header({
 
     try {
       await logout();
-
       setMenuOpen(false);
-
       navigate("/login", { replace: true });
-    } catch (error) {
+    } catch (caughtError) {
       setError(
-        error instanceof Error
-          ? error.message
+        caughtError instanceof Error
+          ? caughtError.message
           : "Unable to sign out. Please try again."
       );
     } finally {
@@ -72,8 +65,6 @@ export default function Header({
   return (
     <header className={styles.header}>
       <div className={styles.container}>
-        {/* MOBILE NAVIGATION */}
-
         <button
           ref={menuButtonRef}
           type="button"
@@ -86,20 +77,19 @@ export default function Header({
           <Menu size={24} aria-hidden="true" />
         </button>
 
-        {/* WALO LOGO */}
-
         <div className={styles.logo}>
-          <Logo variant="dark" size="sm" to="/" />
+          <Logo
+            variant="light"
+            size="sm"
+            to="/dashboard"
+          />
         </div>
-
-        {/* USER ACCOUNT */}
 
         <div
           className={styles.account}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               setMenuOpen(false);
-
               document
                 .getElementById("account-trigger")
                 ?.focus();
@@ -121,15 +111,12 @@ export default function Header({
             className={styles.accountButton}
             aria-label="Account options"
             aria-expanded={menuOpen}
-            aria-controls="account-dropdown"
-            onClick={() =>
-              setMenuOpen((previous) => !previous)
+            aria-controls={
+              menuOpen ? "account-dropdown" : undefined
             }
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            <span
-              className={styles.avatar}
-              aria-hidden="true"
-            >
+            <span className={styles.avatar} aria-hidden="true">
               {initial}
             </span>
 
@@ -151,8 +138,6 @@ export default function Header({
               }`}
             />
           </button>
-
-          {/* ACCOUNT DROPDOWN */}
 
           {menuOpen && (
             <div
@@ -179,22 +164,14 @@ export default function Header({
                     aria-hidden="true"
                   />
                 ) : (
-                  <LogOut
-                    size={18}
-                    aria-hidden="true"
-                  />
+                  <LogOut size={18} aria-hidden="true" />
                 )}
 
-                {loggingOut
-                  ? "Signing out..."
-                  : "Sign out"}
+                {loggingOut ? "Signing out..." : "Sign out"}
               </button>
 
               {error && (
-                <p
-                  className={styles.error}
-                  role="alert"
-                >
+                <p className={styles.error} role="alert">
                   {error}
                 </p>
               )}

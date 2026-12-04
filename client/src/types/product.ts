@@ -2,29 +2,43 @@
 import type { ReactNode } from "react";
 
 /**
- * Represents a product belonging to a business.
+ * A product belonging to one Walo business.
+ * PostgreSQL numeric columns may arrive as strings.
  */
 export type Product = {
   id: string;
   business_id: string;
   name: string;
-  image_url: string;
+  image_url: string | null;
   unit_id: string;
-  quantity: number;
-  low_stock_threshold: number;
+  quantity: number | string;
+  low_stock_threshold: number | string;
   created_at: string;
 };
 
-/**
- * Props used by the product card.
- */
+export type Unit = {
+  id: string;
+  name: string;
+  symbol: string;
+};
+
+export type CreateProductInput = {
+  name: string;
+  image_url: string | null;
+  unit_id: string;
+  quantity: number;
+  low_stock_threshold: number;
+};
+
+export type UpdateProductInput = Omit<
+  CreateProductInput,
+  "quantity"
+>;
+
 export type ProductCardProps = {
   product: Product;
 };
 
-/**
- * Props for a reusable dashboard summary card.
- */
 export type SummaryCardsProps = {
   title: string;
   value: number | string;

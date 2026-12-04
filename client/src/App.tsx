@@ -1,92 +1,100 @@
 
 import {
-  Package,
-  AlertTriangle,
-  ClipboardList,
-  UtensilsCrossed,
-} from "lucide-react";
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 
+// Shared layout
+import Layout from "./components/layout/Layout";
 
-import styles from "./HomePage.module.scss";
-import SummaryCards from "./components/ui/cards/summary_cards/Summary-cards";
+// Authentication
+import ProtectedRoute from "./components/auth/shared/ProtectedRoute";
+import PublicRoute from "./components/auth/shared/PublicRoute";
+
+// Pages
+import HomePage from "./pages/HomePage/HomePage";
+import InventoryPage from "./pages/InventoryPage/InventoryPage";
+import RegisterPage from "./pages/RegisterPage/RegisterPage";
+import LoginPage from "./pages/LoginPage/LoginPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage/VerifyEmailPage";
+import PendingVerificationPage from "./pages/VerifyEmailPage/PendingVerificationPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage/ResetPasswordPage";
 
 /**
- * Displays the main business dashboard.
- * Real statistics will be connected to the API later.
+ * Defines Walo's public and protected routes.
+ *
+ * Guests can register and log in.
+ * Dashboard and inventory require a verified account.
  */
-export default function HomePage() {
-  const stats = [
-    {
-      title: "Total Products",
-      value: "—",
-      icon: <Package size={22} />,
-      description: "Products in your inventory",
-    },
-    {
-      title: "Low Stock",
-      value: "—",
-      icon: <AlertTriangle size={22} />,
-      description: "Products needing attention",
-    },
-    {
-      title: "Active Orders",
-      value: "—",
-      icon: <ClipboardList size={22} />,
-      description: "Orders being processed",
-    },
-    {
-      title: "Menu Items",
-      value: "—",
-      icon: <UtensilsCrossed size={22} />,
-      description: "Items on your menu",
-    },
-  ];
-
+export default function App() {
   return (
-    <div className={styles.dashboard}>
-      <div className={styles.heading}>
-        <h1>Dashboard Overview</h1>
-        <p>
-          Welcome to Walo. Manage your business
-          from one place.
-        </p>
-      </div>
+    <Routes>
+      <Route
+        path="/"
+        element={<Navigate to="/dashboard" replace />}
+      />
 
-      <section
-        className={styles.statsGrid}
-        aria-label="Business statistics"
-      >
-        {stats.map((stat) => (
-          <SummaryCards
-            key={stat.title}
-            {...stat}
-          />
-        ))}
-      </section>
+      {/* PUBLIC ACCOUNT RECOVERY */}
 
-      <section className={styles.contentGrid}>
-        <article className={styles.panel}>
-          <h2>Recent Activity</h2>
+      <Route
+        path="/verify-email"
+        element={<VerifyEmailPage />}
+      />
 
-          <div className={styles.emptyState}>
-            <p>
-              Your recent business activity
-              will appear here.
-            </p>
-          </div>
-        </article>
+      <Route
+        path="/forgot-password"
+        element={<ForgotPasswordPage />}
+      />
 
-        <article className={styles.panel}>
-          <h2>Inventory Alerts</h2>
+      <Route
+        path="/reset-password"
+        element={<ResetPasswordPage />}
+      />
 
-          <div className={styles.emptyState}>
-            <p>
-              Low-stock products will
-              appear here.
-            </p>
-          </div>
-        </article>
-      </section>
-    </div>
+      {/* GUEST ROUTES */}
+
+      <Route element={<PublicRoute />}>
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
+      </Route>
+
+      {/* AUTHENTICATED ROUTES */}
+
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/verify-email/pending"
+          element={<PendingVerificationPage />}
+        />
+
+        <Route
+          element={<ProtectedRoute requireVerifiedEmail />}
+        >
+          <Route element={<Layout />}>
+            <Route
+              path="/dashboard"
+              element={<HomePage />}
+            />
+
+            <Route
+              path="/inventory"
+              element={<InventoryPage />}
+            />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+    </Routes>
   );
 }

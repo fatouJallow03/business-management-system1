@@ -1,142 +1,208 @@
 
 import type { Request, Response } from "express";
+
 import * as productService from "../services/productService.js";
-import { updateProductSchema } from "../validators/productSchema.js";
+import {
+  createProductSchema,
+  updateProductSchema,
+} from "../validators/productSchema.js";
 
 type AuthRequest = Request & {
-    user?: {
-        businessId: string;
-    };
+  user?: {
+    businessId: string;
+  };
 };
 
-function getBusinessId(req: AuthRequest) {
-    return req.user?.businessId;
-}
+/**
+ * Sends a consistent error response for database failures.
+ */
+function handleDatabaseError(
+  error: unknown,
+  res: Response
+): void {
+  const code =
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error
+      ? error.code
+      : undefined;
 
-export async function getProducts(req: AuthRequest, res: Response) {
-    console.log("GET PRODUCTS CONTROLLER REACHED");
-    try {
-        const businessId = getBusinessId(req);
-
-        if (!businessId) {
-            return res.status(401).json({ error: "Unauthorized" });
-        }
-       console.log("Business ID:", businessId);
-        const products = await productService.getAllProducts(businessId);
-        return res.status(200).json(products);
-
-    } catch (error) {
-        return res.status(500).json({ error: "Failed to get products" });
-    }
-}
-
-export async function getProduct(req: AuthRequest, res: Response) {
-    try {
-        const businessId = getBusinessId(req);
-
-        if (!businessId) {
-            return res.status(401).json({ error: "Unauthorized" });
-        }
-
-        const id = String(req.params.id);
-        const product = await productService.getProductById(id, businessId);
-
-        if (!product) {
-            return res.status(404).json({ error: "Product not found" });
-        }
-
-        return res.status(200).json(product);
-
-    } catch (error) {
-        return res.status(500).json({ error: "Failed to get product" });
-    }
-}
-
-export async function createProduct(req: AuthRequest, res: Response) {
-    try {
-        const businessId = getBusinessId(req);
-
-        if (!businessId) {
-            return res.status(401).json({ error: "Unauthorized" });
-        }
-
-        const newProduct = await productService.createProduct(
-            businessId,
-            req.body
-        );
-
-        return res.status(201).json(newProduct);
-
-   } catch (error) {
-    console.error("CREATE PRODUCT ERROR:", error);
-
-    return res.status(500).json({
-        error: "Failed to create product"
+  if (code === "23503") {
+    res.status(409).json({
+      error:
+        "This operation references a missing or linked record.",
     });
+    return;
+  }
+
+  res.status(500).json({
+    error: "Unable to complete the product operation.",
+  });
 }
+
+/**
+ * Returns the global measurement units.
+ */
+export async function getUnits(
+  _req: AuthRequest,
+  res: Response
+) {
+  try {
+    const units = await productService.getUnits();
+    return res.status(200).json(units);
+  } catch (error) {
+    handleDatabaseError(error, res);
+  }
 }
 
-export async function updateProduct(req: AuthRequest, res: Response) {
-    try {
-        const businessId = getBusinessId(req);
+/**
+ * Returns products for the authenticated business.
+ */
+export async function getProducts(
+  req: AuthRequest,
+  res: Response
+) {
+  if (!req.user?.businessId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
 
-        if (!businessId) {
-            return res.status(401).json({ error: "Unauthorized" });
-        }
+  try {
+    const products = await productService.getAllProducts(
+      req.user.businessId
+    );
 
-        const validation = updateProductSchema.safeParse(req.body);
+    return res.status(200).json(products);
+  } catch (error) {
+    handleDatabaseError(error, res);
+  }
+}
 
-        if (!validation.success) {
-            return res.status(400).json({
-                error: validation.error.flatten()
-            });
-        }
+/**
+ * Returns a single product from the current business.
+ */
+export async function getProduct(
+  req: AuthRequest,
+  res: Response
+) {
+  if (!req.user?.businessId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
 
-        const updatedProduct = await productService.updateProduct(
-            businessId,
-            String(req.params.id),
-            validation.data
-        );
+  try {
+    const product = await productService.getProductById(
+      String(req.params.id),
+      req.user.businessId
+    );
 
-        if (!updatedProduct) {
-            return res.status(404).json({
-                error: "Product not found"
-            });
-        }
-
-        return res.status(200).json(updatedProduct);
-
-    } catch (error) {
-        console.error("UPDATE PRODUCT ERROR:", error);
-
-        return res.status(500).json({
-            error: "Failed to update product"
-        });
+    if (!product) {
+      return res.status(404).json({
+        error: "Product not found.",
+      });
     }
+
+    return res.status(200).json(product);
+  } catch (error) {
+    handleDatabaseError(error, res);
+  }
 }
 
-export async function deleteProduct(req: AuthRequest, res: Response) {
-    try {
-        const businessId = getBusinessId(req);
+/**
+ * Validates and creates a product.
+ * The client cannot choose a different business ID.
+ */
+export async function createProduct(
+  req: AuthRequest,
+  res: Response
+) {
+  if (!req.user?.businessId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
 
-        if (!businessId) {
-            return res.status(401).json({ error: "Unauthorized" });
-        }
+  const parsed = createProductSchema.safeParse(req.body);
 
-        const id = String(req.params.id);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: "Invalid product information.",
+      details: parsed.error.flatten(),
+    });
+  }
 
-        const deletedProduct = await productService.deleteProduct(
-            id,
-            businessId
-        );
+  try {
+    const product = await productService.createProduct(
+      req.user.businessId,
+      parsed.data
+    );
 
-        if (!deletedProduct) {
-            return res.status(404).json({ error: "Product not found" });
-        }
+    return res.status(201).json(product);
+  } catch (error) {
+    handleDatabaseError(error, res);
+  }
+}
 
-        return res.status(200).json(deletedProduct);
+/**
+ * Updates a product without allowing direct quantity changes.
+ */
+export async function updateProduct(
+  req: AuthRequest,
+  res: Response
+) {
+  if (!req.user?.businessId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
 
-    } catch (error) {
-        return res.status(500).json({ error: "Failed to delete product" });
+  const parsed = updateProductSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: "Invalid product information.",
+      details: parsed.error.flatten(),
+    });
+  }
+
+  try {
+    const product = await productService.updateProduct(
+      req.user.businessId,
+      String(req.params.id),
+      parsed.data
+    );
+
+    if (!product) {
+      return res.status(404).json({
+        error: "Product not found.",
+      });
     }
+
+    return res.status(200).json(product);
+  } catch (error) {
+    handleDatabaseError(error, res);
+  }
+}
+
+/**
+ * Deletes a product only from the authenticated business.
+ */
+export async function deleteProduct(
+  req: AuthRequest,
+  res: Response
+) {
+  if (!req.user?.businessId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const product = await productService.deleteProduct(
+      String(req.params.id),
+      req.user.businessId
+    );
+
+    if (!product) {
+      return res.status(404).json({
+        error: "Product not found.",
+      });
+    }
+
+    return res.status(200).json(product);
+  } catch (error) {
+    handleDatabaseError(error, res);
+  }
 }

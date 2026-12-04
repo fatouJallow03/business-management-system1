@@ -1,4 +1,5 @@
 
+@use "../../styles/variables" as *;
 .dashboard {
   display: flex;
   flex-direction: column;
@@ -9,6 +10,12 @@
 }
 
 .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-4;
+
   h1 {
     margin: 0 0 $space-2;
     color: $color-text;
@@ -20,6 +27,32 @@
     color: $color-muted;
     font-size: 14px;
     line-height: 1.6;
+  }
+}
+
+.refreshButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  min-height: 44px;
+  padding: $space-3 $space-4;
+
+  background: $color-primary;
+  color: $color-surface;
+  border: none;
+  border-radius: $radius-sm;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.9);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 
@@ -45,7 +78,7 @@
   border-radius: $radius-md;
 
   h2 {
-    margin: 0;
+    margin: 0 0 $space-4;
     color: $color-text;
     font-size: 17px;
   }
@@ -57,10 +90,97 @@
   justify-content: center;
   min-height: 180px;
   padding: $space-5;
-
   color: $color-muted;
   text-align: center;
   font-size: 14px;
+}
+
+.alertContent {
+  color: $color-muted;
+  font-size: 14px;
+}
+
+.alertSummary {
+  margin-bottom: $space-4;
+}
+
+.alertList {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alertItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding: $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  strong {
+    color: $color-text;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    font-size: 12px;
+  }
+}
+
+.lowStock,
+.outOfStock {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border-radius: $radius-sm;
+  font-weight: 600;
+}
+
+.lowStock {
+  background: rgba($color-warning, 0.12);
+  color: #88510f;
+}
+
+.outOfStock {
+  background: rgba($color-error, 0.1);
+  color: $color-error;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space-3;
+  padding: $space-4;
+
+  background: rgba($color-error, 0.08);
+  border: 1px solid $color-error;
+  border-radius: $radius-md;
+  color: $color-error;
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    padding: $space-2 $space-4;
+    background: $color-surface;
+    border: 1px solid $color-error;
+    border-radius: $radius-sm;
+    color: $color-error;
+  }
 }
 
 @media (max-width: 1200px) {
@@ -81,5 +201,9 @@
 
   .panel {
     padding: $space-4;
+  }
+
+  .refreshButton {
+    width: 100%;
   }
 }

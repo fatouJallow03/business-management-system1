@@ -4,7 +4,7 @@
 .layout {
   display: flex;
   min-height: 100dvh;
-  background: $color-background;
+  background: #ede3d5;
 }
 
 .workspace {
@@ -18,9 +18,11 @@
 .main {
   flex: 1;
   width: 100%;
+  max-width: 1600px;
   min-width: 0;
-  box-sizing: border-box;
-  padding: $space-5;
+  margin: 0 auto;
+  padding: $space-6;
+  background: #ede3d5;
 }
 
 .backdrop {
@@ -32,14 +34,18 @@
     margin-left: 0;
   }
 
+  .main {
+    padding: $space-5;
+  }
+
   .backdrop {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 40;
-    border: 0;
     width: 100%;
-    background: rgba(0, 0, 0, 0.45);
+    border: 0;
+    background: rgba(25, 16, 11, 0.55);
     cursor: pointer;
   }
 }

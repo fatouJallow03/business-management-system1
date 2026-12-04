@@ -5,7 +5,8 @@ import {
   Package,
   UtensilsCrossed,
   ClipboardList,
-  BarChart3,
+  ShoppingBasket,
+  ChartNoAxesCombined,
   Settings,
   X,
 } from "lucide-react";
@@ -18,19 +19,49 @@ type SidebarProps = {
   onClose: () => void;
 };
 
-// Navigation pages we will build during Phase 2.
 const navigation = [
-  { label: "Overview", path: "/", icon: LayoutDashboard },
-  { label: "Inventory", path: "/inventory", icon: Package },
-  { label: "Menu & Recipes", path: "/menu", icon: UtensilsCrossed },
-  { label: "Orders", path: "/orders", icon: ClipboardList },
-  { label: "Reports", path: "/reports", icon: BarChart3 },
-  { label: "Settings", path: "/settings", icon: Settings },
+  {
+    label: "Overview",
+    path: "/dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "Inventory",
+    path: "/inventory",
+    icon: Package,
+  },
+  {
+    label: "Menu & Recipes",
+    path: "/menu",
+    icon: UtensilsCrossed,
+  },
+  {
+    label: "Orders",
+    path: "/orders",
+    icon: ClipboardList,
+  },
+  {
+    label: "Shopping Lists",
+    path: "/shopping-lists",
+    icon: ShoppingBasket,
+  },
+  {
+    label: "Reports",
+    path: "/reports",
+    icon: ChartNoAxesCombined,
+  },
+  {
+    label: "Settings",
+    path: "/settings",
+    icon: Settings,
+  },
 ];
 
 /**
- * Displays the main dashboard navigation.
- * On mobile, the sidebar can open and close.
+ * Displays navigation for Walo's dashboard.
+ *
+ * Uses the same navigation on desktop and mobile.
+ * The mobile sidebar closes after selecting a page.
  */
 export default function Sidebar({
   isOpen,
@@ -45,7 +76,11 @@ export default function Sidebar({
       aria-label="Dashboard sidebar"
     >
       <div className={styles.brand}>
-        <Logo variant="dark" size="md" to="/" />
+        <Logo
+          variant="light"
+          size="md"
+          to="/dashboard"
+        />
 
         <button
           type="button"
@@ -53,30 +88,54 @@ export default function Sidebar({
           onClick={onClose}
           aria-label="Close navigation"
         >
-          <X size={22} />
+          <X size={22} aria-hidden="true" />
         </button>
       </div>
 
-      <nav className={styles.navigation} aria-label="Main navigation">
-        <p className={styles.sectionTitle}>WORKSPACE</p>
+      <nav
+        className={styles.navigation}
+        aria-label="Main navigation"
+      >
+        <p className={styles.sectionTitle}>
+          WORKSPACE
+        </p>
 
-        {navigation.map(({ label, path, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={path === "/"}
-            onClick={onClose}
-            className={({ isActive }) =>
-              `${styles.navLink} ${
-                isActive ? styles.active : ""
-              }`
-            }
-          >
-            <Icon size={20} aria-hidden="true" />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+        {navigation.map(
+          ({ label, path, icon: Icon }) => (
+            <NavLink
+              key={path}
+              to={path}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `${styles.navLink} ${
+                  isActive ? styles.active : ""
+                }`
+              }
+            >
+              <Icon
+                size={21}
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+
+              <span>{label}</span>
+            </NavLink>
+          )
+        )}
       </nav>
+
+      <div className={styles.sidebarBottom}>
+        <div
+          className={styles.pattern}
+          aria-hidden="true"
+        />
+
+        <p>
+          Your business.
+          <br />
+          Our future.
+        </p>
+      </div>
     </aside>
   );
 }
