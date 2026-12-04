@@ -1,6 +1,9 @@
 
-////////////product//////////////
+import type { ReactNode } from "react";
 
+/**
+ * Represents a product belonging to a business.
+ */
 export type Product = {
   id: string;
   business_id: string;
@@ -12,16 +15,19 @@ export type Product = {
   created_at: string;
 };
 
-
-///// cards ////////////////////
-
+/**
+ * Props used by the product card.
+ */
 export type ProductCardProps = {
   product: Product;
 };
 
-////////////summaryCards/////////////
+/**
+ * Props for a reusable dashboard summary card.
+ */
 export type SummaryCardsProps = {
   title: string;
-  value: number;
-  icon?: React.ReactNode;
+  value: number | string;
+  icon?: ReactNode;
+  description?: string;
 };

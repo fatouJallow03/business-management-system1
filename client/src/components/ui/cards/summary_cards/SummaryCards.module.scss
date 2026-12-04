@@ -1,0 +1,57 @@
+
+@use "../../../../styles/variables" as *;
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-width: 0;
+  padding: $space-5;
+
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: $shadow-card;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.title {
+  margin: 0;
+  color: $color-muted;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: $radius-md;
+  background: rgba($color-primary, 0.1);
+  color: $color-primary;
+}
+
+.value {
+  margin: 0;
+  color: $color-text;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.description {
+  margin: 0;
+  color: $color-muted;
+  font-size: 12px;
+  line-height: 1.5;
+}

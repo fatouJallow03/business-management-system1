@@ -1,76 +1,92 @@
 
-import { Routes, Route } from "react-router-dom";
+import {
+  Package,
+  AlertTriangle,
+  ClipboardList,
+  UtensilsCrossed,
+} from "lucide-react";
 
-// LAYOUT
-import Layout from "./components/layout/Layout";
 
-// AUTHENTICATION
-import ProtectedRoute from "./components/auth/shared/ProtectedRoute";
-import PublicRoute from "./components/auth/shared/PublicRoute";
-
-// PAGES
-import RegisterPage from "./pages/RegisterPage/RegisterPage";
-import HomePage from "./pages/HomePage/HomePage";
-import LoginPage from "./pages/LoginPage/LoginPage";
-import VerifyEmailPage from "./pages/VerifyEmailPage/VerifyEmailPage";
-import PendingVerificationPage from "./pages/VerifyEmailPage/PendingVerificationPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage/ResetPasswordPage";
+import styles from "./HomePage.module.scss";
+import SummaryCards from "./components/ui/cards/summary_cards/Summary-cards";
 
 /**
- * Defines Walo's application routes.
- *
- * Public password recovery remains accessible
- * even if a browser has an existing session.
- *
- * Business routes require authentication and
- * email verification.
- *
- * @returns Walo route configuration.
+ * Displays the main business dashboard.
+ * Real statistics will be connected to the API later.
  */
-export default function App() {
+export default function HomePage() {
+  const stats = [
+    {
+      title: "Total Products",
+      value: "—",
+      icon: <Package size={22} />,
+      description: "Products in your inventory",
+    },
+    {
+      title: "Low Stock",
+      value: "—",
+      icon: <AlertTriangle size={22} />,
+      description: "Products needing attention",
+    },
+    {
+      title: "Active Orders",
+      value: "—",
+      icon: <ClipboardList size={22} />,
+      description: "Orders being processed",
+    },
+    {
+      title: "Menu Items",
+      value: "—",
+      icon: <UtensilsCrossed size={22} />,
+      description: "Items on your menu",
+    },
+  ];
+
   return (
-    <Routes>
-      {/* PUBLIC ACCOUNT RECOVERY */}
+    <div className={styles.dashboard}>
+      <div className={styles.heading}>
+        <h1>Dashboard Overview</h1>
+        <p>
+          Welcome to Walo. Manage your business
+          from one place.
+        </p>
+      </div>
 
-      <Route
-        path="/verify-email"
-        element={<VerifyEmailPage />}
-      />
+      <section
+        className={styles.statsGrid}
+        aria-label="Business statistics"
+      >
+        {stats.map((stat) => (
+          <SummaryCards
+            key={stat.title}
+            {...stat}
+          />
+        ))}
+      </section>
 
-      <Route
-        path="/forgot-password"
-        element={<ForgotPasswordPage />}
-      />
+      <section className={styles.contentGrid}>
+        <article className={styles.panel}>
+          <h2>Recent Activity</h2>
 
-      <Route
-        path="/reset-password"
-        element={<ResetPasswordPage />}
-      />
+          <div className={styles.emptyState}>
+            <p>
+              Your recent business activity
+              will appear here.
+            </p>
+          </div>
+        </article>
 
-      {/* GUEST-ONLY ROUTES */}
+        <article className={styles.panel}>
+          <h2>Inventory Alerts</h2>
 
-      <Route element={<PublicRoute />}>
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/login" element={<LoginPage />} />
-      </Route>
-
-      {/* AUTHENTICATED ROUTES */}
-
-      <Route element={<ProtectedRoute />}>
-        <Route
-          path="/verify-email/pending"
-          element={<PendingVerificationPage />}
-        />
-
-        {/* VERIFIED BUSINESS ROUTES */}
-
-        <Route element={<ProtectedRoute requireVerifiedEmail />}>
-          <Route element={<Layout />}>
-            <Route path="/" element={<HomePage />} />
-          </Route>
-        </Route>
-      </Route>
-    </Routes>
+          <div className={styles.emptyState}>
+            <p>
+              Low-stock products will
+              appear here.
+            </p>
+          </div>
+        </article>
+      </section>
+    </div>
   );
 }

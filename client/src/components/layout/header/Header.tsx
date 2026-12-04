@@ -1,11 +1,13 @@
 
 import { useState } from "react";
+import type { RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
   ChevronDown,
   LogOut,
   LoaderCircle,
+  Menu,
 } from "lucide-react";
 
 import Logo from "../../ui/Logo/Logo";
@@ -13,15 +15,23 @@ import { useAuth } from "../../../hooks/useAuth";
 
 import styles from "./Header.module.scss";
 
+type HeaderProps = {
+  sidebarOpen: boolean;
+  onMenuClick: () => void;
+  menuButtonRef: RefObject<HTMLButtonElement | null>;
+};
+
 /**
  * Displays Walo's authenticated application header.
  *
- * Provides business information, account details
- * and secure logout functionality.
- *
- * @returns The authenticated application header.
+ * Shows the business information, account details,
+ * mobile navigation button and secure logout.
  */
-export default function Header() {
+export default function Header({
+  sidebarOpen,
+  onMenuClick,
+  menuButtonRef,
+}: HeaderProps) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
@@ -33,10 +43,8 @@ export default function Header() {
     user?.username.charAt(0).toUpperCase() || "W";
 
   /**
-   * Logs out the authenticated user.
-   *
-   * Clears the authentication session through
-   * AuthContext and redirects the user to login.
+   * Logs out the current user.
+   * Clears their session and redirects to login.
    */
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -64,6 +72,20 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.container}>
+        {/* MOBILE NAVIGATION */}
+
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className={styles.mobileMenuButton}
+          onClick={onMenuClick}
+          aria-label="Open navigation"
+          aria-controls="dashboard-sidebar"
+          aria-expanded={sidebarOpen}
+        >
+          <Menu size={24} aria-hidden="true" />
+        </button>
+
         {/* WALO LOGO */}
 
         <div className={styles.logo}>
@@ -77,6 +99,7 @@ export default function Header() {
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               setMenuOpen(false);
+
               document
                 .getElementById("account-trigger")
                 ?.focus();
@@ -156,7 +179,10 @@ export default function Header() {
                     aria-hidden="true"
                   />
                 ) : (
-                  <LogOut size={18} aria-hidden="true" />
+                  <LogOut
+                    size={18}
+                    aria-hidden="true"
+                  />
                 )}
 
                 {loggingOut

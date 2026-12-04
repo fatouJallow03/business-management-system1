@@ -1,13 +1,36 @@
-import styles from "./SummaryCards.module.scss";
+
 import type { SummaryCardsProps } from "../../../../types/product";
-export default function SummaryCards({ title, value, icon }: SummaryCardsProps) {
+import styles from "./SummaryCards.module.scss";
+
+/**
+ * Reusable card for displaying business statistics.
+ * Used for inventory, orders and dashboard information.
+ */
+export default function SummaryCards({
+  title,
+  value,
+  icon,
+  description,
+}: SummaryCardsProps) {
   return (
-    <div className={styles.summaryCard}>
-      <span className={styles.icon}>{icon}</span>
-      <div className={styles.content}>
-        <h3 className={styles.title}>{title}</h3>
-        <p className={styles.value}>{value}</p>
+    <article className={styles.summaryCard}>
+      <div className={styles.header}>
+        <h2 className={styles.title}>{title}</h2>
+
+        {icon && (
+          <span className={styles.icon} aria-hidden="true">
+            {icon}
+          </span>
+        )}
       </div>
-    </div>
+
+      <p className={styles.value}>{value}</p>
+
+      {description && (
+        <p className={styles.description}>
+          {description}
+        </p>
+      )}
+    </article>
   );
-};
+}
