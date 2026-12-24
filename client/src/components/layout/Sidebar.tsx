@@ -19,6 +19,12 @@ type SidebarProps = {
   onClose: () => void;
 };
 
+/**
+ * Navigation links shared by desktop and mobile.
+ *
+ * Keeping them in one array makes it easier
+ * to update the sidebar later.
+ */
 const navigation = [
   {
     label: "Overview",
@@ -58,10 +64,11 @@ const navigation = [
 ];
 
 /**
- * Displays navigation for Walo's dashboard.
+ * Displays Walo's main navigation.
  *
- * Uses the same navigation on desktop and mobile.
- * The mobile sidebar closes after selecting a page.
+ * The sidebar is always visible on desktop.
+ * On mobile, users can open and close it
+ * using the menu buttons.
  */
 export default function Sidebar({
   isOpen,
@@ -113,7 +120,7 @@ export default function Sidebar({
               }
             >
               <Icon
-                size={21}
+                size={20}
                 strokeWidth={1.8}
                 aria-hidden="true"
               />

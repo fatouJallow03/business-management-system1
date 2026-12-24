@@ -2,35 +2,30 @@
 import { useEffect, useRef, useState } from "react";
 import { Outlet } from "react-router-dom";
 
-import Footer from "./footer/Footer";
 import Header from "./header/Header";
 import Sidebar from "./Sidebar";
 
 import styles from "./Layout.module.scss";
 
 /**
- * Shared layout for authenticated Walo pages.
+ * Shared layout for logged-in Walo users.
  *
- * Displays the header, sidebar, main content and footer.
- * Handles opening and closing the sidebar on mobile.
+ * Displays the sidebar, header and page content.
+ * Also handles the mobile navigation menu.
  */
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   /**
-   * Closes the sidebar and returns focus
-   * to the mobile menu button.
+   * Closes the mobile sidebar and returns
+   * keyboard focus to the menu button.
    */
   const closeSidebar = () => {
     setSidebarOpen(false);
     menuButtonRef.current?.focus();
   };
 
-  /**
-   * Listens for Escape when the sidebar is open.
-   * Removes the listener when it closes.
-   */
   useEffect(() => {
     if (!sidebarOpen) return;
 
@@ -49,8 +44,6 @@ export default function Layout() {
 
   return (
     <div className={styles.layout}>
-      {/* MOBILE BACKDROP */}
-
       {sidebarOpen && (
         <button
           type="button"
@@ -60,14 +53,10 @@ export default function Layout() {
         />
       )}
 
-      {/* DASHBOARD SIDEBAR */}
-
       <Sidebar
         isOpen={sidebarOpen}
         onClose={closeSidebar}
       />
-
-      {/* MAIN WORKSPACE */}
 
       <div className={styles.workspace}>
         <Header
@@ -82,8 +71,6 @@ export default function Layout() {
         >
           <Outlet />
         </main>
-
-        <Footer />
       </div>
     </div>
   );

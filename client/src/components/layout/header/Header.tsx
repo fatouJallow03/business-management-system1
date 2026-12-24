@@ -9,7 +9,6 @@ import {
   Menu,
 } from "lucide-react";
 
-import Logo from "../../ui/Logo/Logo";
 import { useAuth } from "../../../hooks/useAuth";
 import styles from "./Header.module.scss";
 
@@ -20,8 +19,10 @@ type HeaderProps = {
 };
 
 /**
- * Shows the dashboard header and account menu.
- * Keeps mobile navigation and secure logout working.
+ * Displays the shared Walo header.
+ *
+ * Keeps the mobile navigation and account menu
+ * available on every logged-in page.
  */
 export default function Header({
   sidebarOpen,
@@ -36,12 +37,12 @@ export default function Header({
   const [error, setError] = useState("");
 
   const initial =
-    user?.username.charAt(0).toUpperCase() || "W";
+    user?.username?.charAt(0).toUpperCase() || "W";
 
   /**
-   * Signs the user out and redirects to login.
+   * Signs out through the existing auth provider.
    */
-  const handleLogout = async () => {
+  async function handleLogout() {
     if (loggingOut) return;
 
     setLoggingOut(true);
@@ -51,38 +52,36 @@ export default function Header({
       await logout();
       setMenuOpen(false);
       navigate("/login", { replace: true });
-    } catch (caughtError) {
+    } catch (caught) {
       setError(
-        caughtError instanceof Error
-          ? caughtError.message
+        caught instanceof Error
+          ? caught.message
           : "Unable to sign out. Please try again."
       );
     } finally {
       setLoggingOut(false);
     }
-  };
+  }
 
   return (
     <header className={styles.header}>
       <div className={styles.container}>
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className={styles.mobileMenuButton}
-          onClick={onMenuClick}
-          aria-label="Open navigation"
-          aria-controls="dashboard-sidebar"
-          aria-expanded={sidebarOpen}
-        >
-          <Menu size={24} aria-hidden="true" />
-        </button>
+        <div className={styles.headerLeft}>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className={styles.mobileMenuButton}
+            onClick={onMenuClick}
+            aria-label="Open navigation"
+            aria-controls="dashboard-sidebar"
+            aria-expanded={sidebarOpen}
+          >
+            <Menu size={23} aria-hidden="true" />
+          </button>
 
-        <div className={styles.logo}>
-          <Logo
-            variant="light"
-            size="sm"
-            to="/dashboard"
-          />
+          <span className={styles.workspaceLabel}>
+            Workspace
+          </span>
         </div>
 
         <div
@@ -122,9 +121,8 @@ export default function Header({
 
             <span className={styles.accountDetails}>
               <span className={styles.businessName}>
-                {user?.businessName}
+                {user?.businessName || "My business"}
               </span>
-
               <span className={styles.role}>
                 {user?.role}
               </span>
@@ -154,7 +152,7 @@ export default function Header({
               <button
                 type="button"
                 className={styles.logoutButton}
-                onClick={handleLogout}
+                onClick={() => void handleLogout()}
                 disabled={loggingOut}
               >
                 {loggingOut ? (
